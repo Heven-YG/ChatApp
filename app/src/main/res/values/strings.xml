@@ -2,7 +2,8 @@
     <string name="app_name">ChatApp</string>
 
     <!-- Shared form labels -->
-    <string name="label_name">Name</string>
+    <string name="label_first_name">First name</string>
+    <string name="label_last_name">Last name</string>
     <string name="label_email">Email</string>
     <string name="label_password">Password</string>
     <string name="label_confirm_password">Confirm password</string>
@@ -18,7 +19,7 @@
     <string name="sign_up_title">Create account</string>
     <string name="sign_up_subtitle">Add a photo and your details</string>
     <string name="complete_profile_title">Complete your profile</string>
-    <string name="complete_profile_subtitle">Your account exists, but its profile is missing. Add your name to continue.</string>
+    <string name="complete_profile_subtitle">Your account exists, but its profile is missing. Add your first and last name to continue. You don\'t need to create the account again.</string>
     <string name="action_create_account">Create Account</string>
     <string name="action_save_profile">Save Profile</string>
     <string name="action_retry_save_profile">Retry Saving Profile</string>
@@ -34,7 +35,7 @@
     </plurals>
 
     <!-- Main -->
-    <string name="main_title">Profile</string>
+
     <string name="cd_profile_image">Profile image</string>
     <string name="action_sign_out">Sign Out</string>
     <string name="action_retry">Retry</string>
@@ -42,8 +43,50 @@
     <string name="signing_out">Signing out</string>
     <string name="signed_in_as">Signed in as</string>
 
+
+    <!-- Home: partner lookup and conversations -->
+    <string name="home_title">Chats</string>
+    <string name="start_chat_title">Start a new chat</string>
+    <string name="start_chat_subtitle">Enter your partner\'s account email</string>
+    <string name="label_partner_email">Partner email</string>
+    <string name="action_start_chat">Start Chat</string>
+    <string name="finding_partner">Finding partner</string>
+    <string name="conversations_title">Your conversations</string>
+    <string name="conversations_empty">No conversations yet. Start one with your partner\'s email above.</string>
+    <string name="conversations_loading">Loading conversations</string>
+    <string name="error_partner_email_required">Enter your partner\'s email</string>
+    <string name="error_partner_self">That\'s your own email. Enter your partner\'s email.</string>
+    <string name="error_partner_not_found">No ChatApp account uses that email. Check the address, or ask your partner to sign in to the latest version once.</string>
+    <string name="error_partner_lookup">Could not look up that email. %1$s</string>
+    <string name="error_conversations_load">Could not load conversations. %1$s</string>
+    <string name="action_tap_to_retry">Tap to try again.</string>
+    <string name="error_directory_publish">You may not be findable by email yet. %1$s</string>
+    <string name="unknown_partner">ChatApp user</string>
+    <string name="last_message_you">You: %1$s</string>
+    <string name="cd_partner_avatar">%1$s\'s profile image</string>
+
+    <!-- Chat -->
+    <string name="cd_back">Back</string>
+    <string name="hint_message">Message</string>
+    <string name="cd_send_message">Send message</string>
+    <string name="chat_empty">No messages yet. Say hello!</string>
+    <string name="message_sending">Sending…</string>
+    <plurals name="error_message_too_long">
+        <item quantity="one">Messages can be up to %1$d character</item>
+        <item quantity="other">Messages can be up to %1$d characters</item>
+    </plurals>
+    <string name="error_message_send">Message not sent. %1$s</string>
+    <string name="error_messages_load">Could not load messages. %1$s</string>
+    <string name="error_chat_unavailable">This chat could not be opened.</string>
+    <string name="cd_sent_message">You said %1$s at %2$s</string>
+    <string name="cd_received_message">%1$s said %2$s at %3$s</string>
     <!-- Validation errors -->
-    <string name="error_name_required">Enter your name</string>
+    <string name="error_first_name_required">Enter your first name</string>
+    <string name="error_last_name_required">Enter your last name</string>
+    <plurals name="error_name_too_long">
+        <item quantity="one">Use %1$d character or fewer</item>
+        <item quantity="other">Use %1$d characters or fewer</item>
+    </plurals>
     <string name="error_email_required">Enter your email</string>
     <string name="error_email_invalid">Enter a valid email address</string>
     <string name="error_password_required">Enter your password</string>
@@ -62,7 +105,7 @@
     <string name="error_email_in_use">An account with this email already exists. Sign in instead.</string>
     <string name="error_weak_password">Password is too weak. Choose a stronger password.</string>
     <string name="error_timeout">The request took too long. Check your connection and try again.</string>
-    <string name="error_permission_denied">Access to your profile was denied. Check the Firestore security rules.</string>
+    <string name="error_permission_denied">Access was denied. Make sure the latest Firestore security rules are deployed.</string>
     <string name="error_generic">Something went wrong. Please try again.</string>
     <string name="error_profile_load_on_sign_in">Signed in, but your profile could not be loaded. %1$s</string>
     <string name="error_profile_save_failed">Your account was created, but the profile could not be saved. %1$s</string>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Debug-only additions that let an emulator build reach the local Firebase emulators on the
+    host (10.0.2.2) when built with -PuseFirebaseEmulator=true. Release builds contain neither.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Android 17+ blocks traffic to local-network addresses such as 10.0.2.2 without this. -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
+
+    <application android:networkSecurityConfig="@xml/network_security_config" />
+
+</manifest>

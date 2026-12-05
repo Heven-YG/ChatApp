@@ -1,17 +1,132 @@
 rules_version = '2';
+
+// Cloud Firestore security rules for the CS 460 Lab 5 ChatApp.
+//
+// Data layout
+//   users/{uid}                                  private profile (owner only)
+//   users/{uid}/devices/{installationId}         FCM registrations (owner only)
+//   publicProfiles/{uid}                         name + avatar shown to chat partners
+//   emailLookup/{normalizedEmail}                { userId } for exact email lookup
+//   conversations/{uidA_uidB}                    one document per one-to-one chat
+//   conversations/{uidA_uidB}/messages/{id}      senderId, receiverId, message, timestamp
+//
+// A conversation ID is the two participant UIDs, sorted, joined by "_" (see
+// ChatUtils.conversationId in the app). Membership is checked from the ID itself, so message
+// reads need no extra document lookups and a third account can never read a conversation.
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return signedIn() && request.auth.uid == userId;
+    }
+
+    // The two UIDs encoded in a conversation ID, or an empty list if the ID is malformed.
+    function membersOf(conversationId) {
+      let parts = conversationId.split('_');
+      return parts.size() == 2 && parts[0] != '' && parts[1] != '' && parts[0] < parts[1]
+          ? parts : [];
+    }
+
+    function isMember(conversationId) {
+      return signedIn() && request.auth.uid in membersOf(conversationId);
+    }
+
+    // The participant who is not the signed-in user.
+    function otherMember(conversationId) {
+      let parts = membersOf(conversationId);
+      return parts[0] == request.auth.uid ? parts[1] : parts[0];
+    }
+
+    function isShortString(value, maxLength) {
+      return value is string && value.size() <= maxLength;
+    }
+
+    // ---------------------------------------------------------------- private profiles
     match /users/{userId} {
-      allow read: if request.auth != null;
-      allow create, update, delete: if request.auth != null
-                                   && request.auth.uid == userId;
+      // Only the owner reads the private profile (it holds the email address).
+      allow read: if isOwner(userId);
+      allow create, update, delete: if isOwner(userId);
 
       // FCM registrations for each installation. Only the owner may read or write them.
       match /devices/{deviceId} {
-        allow read, write: if request.auth != null
-                           && request.auth.uid == userId;
+        allow read, write: if isOwner(userId);
       }
     }
+
+    // ---------------------------------------------------------------- public profile cards
+    match /publicProfiles/{userId} {
+      // Any signed-in user may read one card by UID; listing all cards is not allowed.
+      allow get: if signedIn();
+      allow list: if false;
+      allow create, update: if isOwner(userId)
+          && request.resource.data.keys().hasOnly(
+                 ['firstName', 'lastName', 'name', 'image', 'updatedAt'])
+          && isShortString(request.resource.data.firstName, 50)
+          && isShortString(request.resource.data.lastName, 50)
+          && isShortString(request.resource.data.name, 120)
+          && isShortString(request.resource.data.image, 100000)
+          && request.resource.data.updatedAt == request.time;
+      allow delete: if isOwner(userId);
+    }
+
+    // ---------------------------------------------------------------- exact email lookup
+    match /emailLookup/{emailKey} {
+      // A signed-in user may resolve one exact, lower-cased address at a time. Listing is
+      // denied, so addresses cannot be enumerated.
+      allow get: if signedIn();
+      allow list: if false;
+      // Only the account that owns the address (per its Auth token) may claim it.
+      allow create, update: if signedIn()
+          && request.auth.token.email != null
+          && emailKey == request.auth.token.email.lower()
+          && request.resource.data.keys().hasOnly(['userId', 'updatedAt'])
+          && request.resource.data.userId == request.auth.uid
+          && request.resource.data.updatedAt == request.time;
+      allow delete: if signedIn() && resource.data.userId == request.auth.uid;
+    }
+
+    // ---------------------------------------------------------------- conversations
+    match /conversations/{conversationId} {
+      // Get: only the two participants. List: only queries filtered to the caller's own
+      // conversations (participants array-contains uid).
+      allow get: if isMember(conversationId);
+      allow list: if signedIn() && request.auth.uid in resource.data.participants;
+
+      // Written in the same batch as each message: the summary must name exactly the two
+      // members from the ID, and the caller must be the last sender.
+      allow create, update: if isMember(conversationId)
+          && request.resource.data.keys().hasOnly(
+                 ['participants', 'lastMessage', 'lastSenderId', 'updatedAt'])
+          && request.resource.data.participants == membersOf(conversationId)
+          && request.resource.data.lastSenderId == request.auth.uid
+          && isShortString(request.resource.data.lastMessage, 2000)
+          && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+
+      match /messages/{messageId} {
+        allow read: if isMember(conversationId);
+
+        // The sender must be the signed-in user, the receiver must be the other member,
+        // the text must be non-blank and at most 2000 characters, and the timestamp must be
+        // the server's time. Messages are immutable.
+        allow create: if isMember(conversationId)
+            && request.resource.data.keys().hasOnly(
+                   ['senderId', 'receiverId', 'message', 'timestamp'])
+            && request.resource.data.senderId == request.auth.uid
+            && request.resource.data.receiverId == otherMember(conversationId)
+            && request.resource.data.receiverId != request.auth.uid
+            && request.resource.data.message is string
+            && request.resource.data.message.trim().size() > 0
+            && request.resource.data.message.size() <= 2000
+            && request.resource.data.timestamp == request.time;
+        allow update, delete: if false;
+      }
+    }
+
     // Every other path is denied because no rule allows it.
   }
 }

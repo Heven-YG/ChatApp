@@ -1,0 +1,14 @@
+{
+  "name": "chatapp-firestore-rules-tests",
+  "private": true,
+  "description": "Checks firestore.rules against the local Firestore emulator (no real Firebase project is touched).",
+  "type": "module",
+  "scripts": {
+    "test": "firebase emulators:exec --only firestore --project demo-chatapp --config firebase.json \"node rules.test.mjs\""
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^4.0.0",
+    "firebase": "^11.0.0",
+    "firebase-tools": "^14.0.0"
+  }
+}

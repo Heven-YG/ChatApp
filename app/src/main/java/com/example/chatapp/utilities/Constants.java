@@ -15,8 +15,60 @@ public final class Constants {
     /** Private subcollection under a user document that holds FCM registrations. */
     public static final String KEY_COLLECTION_DEVICES = "devices";
 
-    /** Profile field holding the user's display name. */
+    /**
+     * Firestore collection of public profile cards, one per UID, holding only the fields a
+     * chat partner needs to see: names and avatar.
+     */
+    public static final String KEY_COLLECTION_PUBLIC_PROFILES = "publicProfiles";
+
+    /**
+     * Firestore collection keyed by normalized email address. Each document holds only the
+     * owner's UID, so a partner can be found by exact email without exposing a searchable
+     * list of addresses.
+     */
+    public static final String KEY_COLLECTION_EMAIL_LOOKUP = "emailLookup";
+
+    /** Firestore collection holding one document per one-to-one conversation. */
+    public static final String KEY_COLLECTION_CONVERSATIONS = "conversations";
+
+    /** Subcollection under a conversation document holding one document per message. */
+    public static final String KEY_COLLECTION_MESSAGES = "messages";
+
+    /**
+     * Profile field holding the user's display name. New profiles derive it from the first
+     * and last name; Lab 4 profiles stored only this combined value.
+     */
     public static final String KEY_NAME = "name";
+
+    /** Profile field holding the user's first name. */
+    public static final String KEY_FIRST_NAME = "firstName";
+
+    /** Profile field holding the user's last name. */
+    public static final String KEY_LAST_NAME = "lastName";
+
+    /** Email lookup field holding the UID that owns the address. */
+    public static final String KEY_LOOKUP_USER_ID = "userId";
+
+    /** Conversation field holding the two participant UIDs in sorted order. */
+    public static final String KEY_PARTICIPANTS = "participants";
+
+    /** Conversation field holding the text of the most recent message. */
+    public static final String KEY_LAST_MESSAGE = "lastMessage";
+
+    /** Conversation field holding the UID that sent the most recent message. */
+    public static final String KEY_LAST_SENDER_ID = "lastSenderId";
+
+    /** Message field holding the sender's UID. */
+    public static final String KEY_SENDER_ID = "senderId";
+
+    /** Message field holding the receiver's UID. */
+    public static final String KEY_RECEIVER_ID = "receiverId";
+
+    /** Message field holding the message text. */
+    public static final String KEY_MESSAGE = "message";
+
+    /** Message field holding the server timestamp of the message. */
+    public static final String KEY_TIMESTAMP = "timestamp";
 
     /** Profile field holding the user's email address. */
     public static final String KEY_EMAIL = "email";
@@ -62,6 +114,18 @@ public final class Constants {
 
     /** Intent extra telling the sign-up screen to only complete a missing profile. */
     public static final String EXTRA_COMPLETE_PROFILE = "completeProfile";
+
+    /** Intent extra carrying the chat partner's Firebase Auth UID. */
+    public static final String EXTRA_PARTNER_ID = "partnerId";
+
+    /** Intent extra carrying the partner's display name, shown before the profile loads. */
+    public static final String EXTRA_PARTNER_NAME = "partnerName";
+
+    /** Maximum number of characters allowed in a single chat message. */
+    public static final int MAX_MESSAGE_LENGTH = 2000;
+
+    /** Maximum number of characters allowed in a first or last name. */
+    public static final int MAX_NAME_LENGTH = 50;
 
     /** Notification channel ID used for FCM notifications. */
     public static final String NOTIFICATION_CHANNEL_ID = "chat_messages";

@@ -163,7 +163,7 @@ public class SignInActivity extends AppCompatActivity {
                 finish();
                 return;
             }
-            preferenceManager.saveUserProfile(userId, profile.getName(),
+            preferenceManager.saveUserProfile(userId, profile.getDisplayName(),
                     profile.getEmail(), profile.getImage());
             openAndClearTask(MainActivity.class);
         });
@@ -176,17 +176,18 @@ public class SignInActivity extends AppCompatActivity {
      */
     private void showValidationError(@NonNull ValidationUtils.Result result) {
         switch (result) {
+            // Focus first: gaining focus clears a field's error, so set the error after.
             case EMAIL_REQUIRED:
-                binding.emailLayout.setError(getString(R.string.error_email_required));
                 binding.inputEmail.requestFocus();
+                binding.emailLayout.setError(getString(R.string.error_email_required));
                 break;
             case EMAIL_INVALID:
-                binding.emailLayout.setError(getString(R.string.error_email_invalid));
                 binding.inputEmail.requestFocus();
+                binding.emailLayout.setError(getString(R.string.error_email_invalid));
                 break;
             case PASSWORD_REQUIRED:
-                binding.passwordLayout.setError(getString(R.string.error_password_required));
                 binding.inputPassword.requestFocus();
+                binding.passwordLayout.setError(getString(R.string.error_password_required));
                 break;
             default:
                 showMessage(getString(R.string.error_generic));

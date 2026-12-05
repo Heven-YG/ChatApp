@@ -3,26 +3,28 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 
-    <color name="brand_primary">#FF3949AB</color>
+    <!-- Lab 5 primary theme color (8-digit ARGB), used in light and dark themes. -->
+    <color name="brand_primary">#FFD83D68</color>
     <color name="brand_on_primary">#FFFFFFFF</color>
-    <color name="brand_primary_container">#FFDEE0FF</color>
-    <color name="brand_on_primary_container">#FF00105C</color>
-    <color name="brand_secondary">#FF5B5D72</color>
-    <color name="brand_background">#FFFBF8FF</color>
-    <color name="brand_on_background">#FF1B1B21</color>
-    <color name="brand_surface_variant">#FFE3E1EC</color>
-    <color name="brand_on_surface_variant">#FF46464F</color>
+    <color name="brand_primary_container">#FFFFD9DF</color>
+    <color name="brand_on_primary_container">#FF3F0017</color>
+    <color name="brand_secondary">#FF75565C</color>
+    <color name="brand_background">#FFFFF8F8</color>
+    <color name="brand_on_background">#FF22191B</color>
+    <color name="brand_surface_variant">#FFF3DDE0</color>
+    <color name="brand_on_surface_variant">#FF524346</color>
 
-    <color name="brand_primary_dark">#FFBAC3FF</color>
-    <color name="brand_on_primary_dark">#FF08218A</color>
-    <color name="brand_primary_container_dark">#FF2A3B9E</color>
-    <color name="brand_on_primary_container_dark">#FFDEE0FF</color>
-    <color name="brand_secondary_dark">#FFC4C5DD</color>
-    <color name="brand_background_dark">#FF121318</color>
-    <color name="brand_on_background_dark">#FFE4E1E9</color>
-    <color name="brand_surface_variant_dark">#FF46464F</color>
-    <color name="brand_on_surface_variant_dark">#FFC7C5D0</color>
+    <color name="brand_primary_container_dark">#FF8F1D40</color>
+    <color name="brand_on_primary_container_dark">#FFFFD9DF</color>
+    <color name="brand_secondary_dark">#FFE4BDC2</color>
+    <color name="brand_background_dark">#FF191113</color>
+    <color name="brand_on_background_dark">#FFF0DEE0</color>
+    <color name="brand_surface_variant_dark">#FF524346</color>
+    <color name="brand_on_surface_variant_dark">#FFD6C2C4</color>
 
-    <color name="avatar_background">#FFC5CAE9</color>
-    <color name="avatar_foreground">#FF3949AB</color>
+    <color name="avatar_background">#FFFFD9DF</color>
+    <color name="avatar_foreground">#FFD83D68</color>
+
+    <!-- Adaptive launcher icon background. -->
+    <color name="ic_launcher_background">#FFD83D68</color>
 </resources>

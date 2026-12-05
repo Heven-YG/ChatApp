@@ -45,11 +45,38 @@ public class ValidationUtilsTest {
                 ValidationUtils.validateSignIn("user@example.com", "x"));
     }
 
-    /** Requires a non-blank name before anything else. */
+    /** Requires a non-blank first name before anything else. */
     @Test
-    public void validateSignUp_requiresName() {
-        assertEquals(ValidationUtils.Result.NAME_REQUIRED,
-                ValidationUtils.validateSignUp(" ", "user@example.com", "secret1", "secret1"));
+    public void validateSignUp_requiresFirstName() {
+        assertEquals(ValidationUtils.Result.FIRST_NAME_REQUIRED,
+                ValidationUtils.validateSignUp(" ", "Rivera", "user@example.com", "secret1",
+                        "secret1"));
+    }
+
+    /** Requires a non-blank last name independently of the first name. */
+    @Test
+    public void validateSignUp_requiresLastName() {
+        assertEquals(ValidationUtils.Result.LAST_NAME_REQUIRED,
+                ValidationUtils.validateSignUp("Alex", "   ", "user@example.com", "secret1",
+                        "secret1"));
+        assertEquals(ValidationUtils.Result.LAST_NAME_REQUIRED,
+                ValidationUtils.validateSignUp("Alex", null, "user@example.com", "secret1",
+                        "secret1"));
+    }
+
+    /** Trims each name before checking it, and limits each name's length separately. */
+    @Test
+    public void validateNames_trimsAndLimitsEachName() {
+        String maxName = repeat('a', Constants.MAX_NAME_LENGTH);
+        String longName = repeat('a', Constants.MAX_NAME_LENGTH + 1);
+        assertEquals(ValidationUtils.Result.VALID,
+                ValidationUtils.validateNames("  Alex  ", "  Rivera "));
+        assertEquals(ValidationUtils.Result.VALID,
+                ValidationUtils.validateNames("  " + maxName + "  ", maxName));
+        assertEquals(ValidationUtils.Result.FIRST_NAME_TOO_LONG,
+                ValidationUtils.validateNames(longName, "Rivera"));
+        assertEquals(ValidationUtils.Result.LAST_NAME_TOO_LONG,
+                ValidationUtils.validateNames("Alex", longName));
     }
 
     /** Enforces Firebase's minimum password length at the boundary. */
@@ -58,27 +85,29 @@ public class ValidationUtilsTest {
         String tooShort = repeat('a', Constants.MIN_PASSWORD_LENGTH - 1);
         String minimum = repeat('a', Constants.MIN_PASSWORD_LENGTH);
         assertEquals(ValidationUtils.Result.PASSWORD_TOO_SHORT,
-                ValidationUtils.validateSignUp("Alex", "user@example.com", tooShort, tooShort));
+                ValidationUtils.validateSignUp("Alex", "Rivera", "user@example.com", tooShort, tooShort));
         assertEquals(ValidationUtils.Result.VALID,
-                ValidationUtils.validateSignUp("Alex", "user@example.com", minimum, minimum));
+                ValidationUtils.validateSignUp("Alex", "Rivera", "user@example.com", minimum, minimum));
     }
 
     /** Requires the confirmation and checks that it matches exactly. */
     @Test
     public void validateSignUp_checksConfirmation() {
         assertEquals(ValidationUtils.Result.CONFIRM_PASSWORD_REQUIRED,
-                ValidationUtils.validateSignUp("Alex", "user@example.com", "secret1", ""));
+                ValidationUtils.validateSignUp("Alex", "Rivera", "user@example.com", "secret1", ""));
         assertEquals(ValidationUtils.Result.PASSWORDS_DO_NOT_MATCH,
-                ValidationUtils.validateSignUp("Alex", "user@example.com", "secret1", "Secret1"));
+                ValidationUtils.validateSignUp("Alex", "Rivera", "user@example.com", "secret1", "Secret1"));
     }
 
-    /** Profile completion only needs a name. */
+    /** Profile completion only needs a first and last name. */
     @Test
-    public void validateProfileCompletion_requiresOnlyName() {
-        assertEquals(ValidationUtils.Result.NAME_REQUIRED,
-                ValidationUtils.validateProfileCompletion(null));
+    public void validateProfileCompletion_requiresBothNames() {
+        assertEquals(ValidationUtils.Result.FIRST_NAME_REQUIRED,
+                ValidationUtils.validateProfileCompletion(null, "Rivera"));
+        assertEquals(ValidationUtils.Result.LAST_NAME_REQUIRED,
+                ValidationUtils.validateProfileCompletion("Alex", ""));
         assertEquals(ValidationUtils.Result.VALID,
-                ValidationUtils.validateProfileCompletion("Alex"));
+                ValidationUtils.validateProfileCompletion("Alex", "Rivera"));
     }
 
     /**

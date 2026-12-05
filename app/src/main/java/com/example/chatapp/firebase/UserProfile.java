@@ -4,30 +4,43 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.example.chatapp.utilities.Constants;
+import com.example.chatapp.utilities.NameUtils;
 import com.google.firebase.firestore.DocumentSnapshot;
 
 /**
  * Immutable view of a user's profile document stored at {@code users/{uid}}.
+ *
+ * <p>New profiles store {@code firstName} and {@code lastName} separately, plus a derived
+ * {@code name} so older readers keep working. Lab 4 profiles only have {@code name}; for
+ * them the first and last name are empty and {@link #getDisplayName()} falls back to
+ * {@code name}.</p>
  */
 public final class UserProfile {
 
     private final String userId;
-    private final String name;
+    private final String firstName;
+    private final String lastName;
+    private final String legacyName;
     private final String email;
     private final String image;
 
     /**
      * Creates a profile value.
      *
-     * @param userId Firebase Auth UID
-     * @param name   display name, never {@code null}
-     * @param email  email address, never {@code null}
-     * @param image  Base64 avatar, or an empty string for the default avatar
+     * @param userId     Firebase Auth UID
+     * @param firstName  first name, or an empty string for a Lab 4 profile
+     * @param lastName   last name, or an empty string for a Lab 4 profile
+     * @param legacyName stored combined {@code name}, possibly empty
+     * @param email      email address, never {@code null}
+     * @param image      Base64 avatar, or an empty string for the default avatar
      */
-    public UserProfile(@NonNull String userId, @NonNull String name, @NonNull String email,
-                       @NonNull String image) {
+    public UserProfile(@NonNull String userId, @NonNull String firstName,
+                       @NonNull String lastName, @NonNull String legacyName,
+                       @NonNull String email, @NonNull String image) {
         this.userId = userId;
-        this.name = name;
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.legacyName = legacyName;
         this.email = email;
         this.image = image;
     }
@@ -45,20 +58,22 @@ public final class UserProfile {
         }
         return new UserProfile(
                 snapshot.getId(),
+                valueOrEmpty(snapshot.getString(Constants.KEY_FIRST_NAME)),
+                valueOrEmpty(snapshot.getString(Constants.KEY_LAST_NAME)),
                 valueOrEmpty(snapshot.getString(Constants.KEY_NAME)),
                 valueOrEmpty(snapshot.getString(Constants.KEY_EMAIL)),
                 valueOrEmpty(snapshot.getString(Constants.KEY_IMAGE)));
     }
 
     /**
-     * Replaces {@code null} with an empty string.
+     * Replaces {@code null} with an empty string and trims the value.
      *
      * @param value possibly-null text
-     * @return the text, or an empty string
+     * @return the trimmed text, or an empty string
      */
     @NonNull
     private static String valueOrEmpty(@Nullable String value) {
-        return value == null ? "" : value;
+        return NameUtils.trimToEmpty(value);
     }
 
     /**
@@ -72,13 +87,34 @@ public final class UserProfile {
     }
 
     /**
-     * Returns the display name.
+     * Returns the first name.
      *
-     * @return the name, possibly empty
+     * @return the first name, or an empty string for a Lab 4 profile
      */
     @NonNull
-    public String getName() {
-        return name;
+    public String getFirstName() {
+        return firstName;
+    }
+
+    /**
+     * Returns the last name.
+     *
+     * @return the last name, or an empty string for a Lab 4 profile
+     */
+    @NonNull
+    public String getLastName() {
+        return lastName;
+    }
+
+    /**
+     * Returns the name shown in the app: first and last name when stored separately,
+     * otherwise the Lab 4 combined name, otherwise the email's local part.
+     *
+     * @return the display name, possibly empty
+     */
+    @NonNull
+    public String getDisplayName() {
+        return NameUtils.displayName(firstName, lastName, legacyName, email);
     }
 
     /**

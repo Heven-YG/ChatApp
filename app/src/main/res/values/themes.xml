@@ -23,6 +23,23 @@
         <item name="cornerSize">50%</item>
     </style>
 
+    <!-- Toolbar filled with the primary color, with white title and icons. -->
+    <style name="Widget.ChatApp.Toolbar.Primary" parent="Widget.Material3.Toolbar">
+        <item name="android:background">?attr/colorPrimary</item>
+        <item name="titleTextColor">?attr/colorOnPrimary</item>
+        <item name="subtitleTextColor">?attr/colorOnPrimary</item>
+        <item name="navigationIconTint">?attr/colorOnPrimary</item>
+        <item name="materialThemeOverlay">@style/ThemeOverlay.ChatApp.Toolbar.Primary</item>
+    </style>
+
+    <!-- Makes menu icons and overflow on the primary toolbar white. -->
+    <style name="ThemeOverlay.ChatApp.Toolbar.Primary" parent="">
+        <item name="colorOnSurface">?attr/colorOnPrimary</item>
+        <item name="colorOnSurfaceVariant">?attr/colorOnPrimary</item>
+        <item name="colorControlNormal">?attr/colorOnPrimary</item>
+        <item name="actionMenuTextColor">?attr/colorOnPrimary</item>
+    </style>
+
     <!-- Shared style for outlined form fields. -->
     <style name="Widget.ChatApp.TextInputLayout" parent="Widget.Material3.TextInputLayout.OutlinedBox">
         <item name="android:layout_width">match_parent</item>

@@ -13,3 +13,10 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Firebase CLI / emulator output and rules-test dependencies
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+firestore-tests/node_modules/
+firestore-tests/package-lock.json

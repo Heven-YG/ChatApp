@@ -19,7 +19,15 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Local testing only: build with -PuseFirebaseEmulator=true to talk to the
+            // Firebase Auth and Firestore emulators on the host (10.0.2.2) instead of the
+            // real project. Normal builds, including Android Studio runs, use the real project.
+            buildConfigField("boolean", "USE_FIREBASE_EMULATOR",
+                (project.findProperty("useFirebaseEmulator")?.toString() == "true").toString())
+        }
         release {
+            buildConfigField("boolean", "USE_FIREBASE_EMULATOR", "false")
             optimization {
                 enable = true
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
@@ -28,6 +36,7 @@ android {
     }
     buildFeatures {
         viewBinding = true
+        buildConfig = true
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
@@ -39,6 +48,7 @@ dependencies {
     implementation(libs.activity.ktx)
     implementation(libs.appcompat)
     implementation(libs.constraintlayout)
+    implementation(libs.recyclerview)
     implementation(libs.material)
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.auth)

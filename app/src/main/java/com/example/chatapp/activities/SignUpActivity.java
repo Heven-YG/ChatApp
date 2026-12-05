@@ -24,6 +24,7 @@ import com.example.chatapp.firebase.UserRepository;
 import com.example.chatapp.utilities.Constants;
 import com.example.chatapp.utilities.ImageUtils;
 import com.example.chatapp.utilities.InsetsUtils;
+import com.example.chatapp.utilities.NameUtils;
 import com.example.chatapp.utilities.PreferenceManager;
 import com.example.chatapp.utilities.ValidationUtils;
 import com.google.android.material.snackbar.Snackbar;
@@ -144,13 +145,25 @@ public class SignUpActivity extends AppCompatActivity {
         binding.buttonSubmit.setOnClickListener(v -> submit());
         binding.buttonSignIn.setOnClickListener(v -> finish());
         binding.buttonUseDifferentAccount.setOnClickListener(v -> signOutAndRestart());
-        binding.inputConfirmPassword.setOnEditorActionListener((view, actionId, event) -> {
-            if (actionId == EditorInfo.IME_ACTION_DONE) {
-                submit();
-                return true;
-            }
-            return false;
-        });
+        binding.inputConfirmPassword.setOnEditorActionListener((view, actionId, event) ->
+                submitOnDone(actionId));
+        // In profile-completion mode the last name is the final field.
+        binding.inputLastName.setOnEditorActionListener((view, actionId, event) ->
+                submitOnDone(actionId));
+    }
+
+    /**
+     * Submits the form when the keyboard's "done" action is pressed.
+     *
+     * @param actionId IME action reported by the keyboard
+     * @return {@code true} if the action was handled
+     */
+    private boolean submitOnDone(int actionId) {
+        if (actionId == EditorInfo.IME_ACTION_DONE) {
+            submit();
+            return true;
+        }
+        return false;
     }
 
     /**
@@ -224,10 +237,12 @@ public class SignUpActivity extends AppCompatActivity {
             return;
         }
         clearFieldErrors();
-        String name = textOf(binding.inputName.getText()).trim();
+        String firstName = textOf(binding.inputFirstName.getText()).trim();
+        String lastName = textOf(binding.inputLastName.getText()).trim();
 
         if (completeProfileMode) {
-            ValidationUtils.Result result = ValidationUtils.validateProfileCompletion(name);
+            ValidationUtils.Result result =
+                    ValidationUtils.validateProfileCompletion(firstName, lastName);
             if (result != ValidationUtils.Result.VALID) {
                 showValidationError(result);
                 return;
@@ -241,7 +256,7 @@ public class SignUpActivity extends AppCompatActivity {
             String email = user.getEmail() != null
                     ? user.getEmail() : textOf(binding.inputEmail.getText()).trim();
             setLoading(true);
-            saveProfile(user, name, email);
+            saveProfile(user, firstName, lastName, email);
             return;
         }
 
@@ -249,31 +264,32 @@ public class SignUpActivity extends AppCompatActivity {
         String password = textOf(binding.inputPassword.getText());
         String confirm = textOf(binding.inputConfirmPassword.getText());
         ValidationUtils.Result result =
-                ValidationUtils.validateSignUp(name, email, password, confirm);
+                ValidationUtils.validateSignUp(firstName, lastName, email, password, confirm);
         if (result != ValidationUtils.Result.VALID) {
             showValidationError(result);
             return;
         }
         setLoading(true);
-        createAccount(name, email, password);
+        createAccount(firstName, lastName, email, password);
     }
 
     /**
      * Creates the Firebase Authentication account, then saves the profile.
      *
-     * @param name     display name for the profile
-     * @param email    account email
-     * @param password account password, sent only to Firebase Authentication
+     * @param firstName trimmed first name for the profile
+     * @param lastName  trimmed last name for the profile
+     * @param email     account email
+     * @param password  account password, sent only to Firebase Authentication
      */
-    private void createAccount(@NonNull String name, @NonNull String email,
-                               @NonNull String password) {
+    private void createAccount(@NonNull String firstName, @NonNull String lastName,
+                               @NonNull String email, @NonNull String password) {
         auth.createUserWithEmailAndPassword(email, password).addOnCompleteListener(task -> {
             if (isFinishing() || isDestroyed()) {
                 return;
             }
             FirebaseUser user = auth.getCurrentUser();
             if (task.isSuccessful() && user != null) {
-                saveProfile(user, name, email);
+                saveProfile(user, firstName, lastName, email);
                 return;
             }
             setLoading(false);
@@ -295,17 +311,21 @@ public class SignUpActivity extends AppCompatActivity {
      * Saves the profile document for {@code user}. On success the profile is cached, the FCM
      * token registered, and {@link MainActivity} opened. On failure the screen switches to
      * profile-completion mode with a retry button, so registration is never treated as
-     * complete without a profile.
+     * complete without a profile. The Authentication account is never created twice: the
+     * retry only writes the profile for the account that already exists.
      *
-     * @param user  the authenticated Firebase user
-     * @param name  display name
-     * @param email email address to store
+     * @param user      the authenticated Firebase user
+     * @param firstName trimmed first name
+     * @param lastName  trimmed last name
+     * @param email     email address to store
      */
-    private void saveProfile(@NonNull FirebaseUser user, @NonNull String name,
-                             @NonNull String email) {
+    private void saveProfile(@NonNull FirebaseUser user, @NonNull String firstName,
+                             @NonNull String lastName, @NonNull String email) {
         final String userId = user.getUid();
         final String image = encodedImage;
-        UserRepository.saveProfile(userId, name, email, image).addOnCompleteListener(task -> {
+        final String name = NameUtils.joinNames(firstName, lastName);
+        UserRepository.saveProfile(userId, firstName, lastName, email, image)
+                .addOnCompleteListener(task -> {
             if (isFinishing() || isDestroyed()) {
                 return;
             }
@@ -353,7 +373,7 @@ public class SignUpActivity extends AppCompatActivity {
         binding.confirmPasswordLayout.setVisibility(View.GONE);
         binding.buttonSignIn.setVisibility(View.GONE);
         binding.buttonUseDifferentAccount.setVisibility(View.VISIBLE);
-        binding.inputName.setImeOptions(EditorInfo.IME_ACTION_DONE);
+        binding.inputLastName.setImeOptions(EditorInfo.IME_ACTION_DONE);
         binding.buttonSubmit.setText(saveFailed
                 ? R.string.action_retry_save_profile : R.string.action_save_profile);
         if (errorMessage != null) {
@@ -392,9 +412,25 @@ public class SignUpActivity extends AppCompatActivity {
      */
     private void showValidationError(@NonNull ValidationUtils.Result result) {
         switch (result) {
-            case NAME_REQUIRED:
-                binding.nameLayout.setError(getString(R.string.error_name_required));
-                binding.inputName.requestFocus();
+            case FIRST_NAME_REQUIRED:
+                binding.firstNameLayout.setError(getString(R.string.error_first_name_required));
+                binding.inputFirstName.requestFocus();
+                break;
+            case FIRST_NAME_TOO_LONG:
+                binding.firstNameLayout.setError(getResources().getQuantityString(
+                        R.plurals.error_name_too_long, Constants.MAX_NAME_LENGTH,
+                        Constants.MAX_NAME_LENGTH));
+                binding.inputFirstName.requestFocus();
+                break;
+            case LAST_NAME_REQUIRED:
+                binding.lastNameLayout.setError(getString(R.string.error_last_name_required));
+                binding.inputLastName.requestFocus();
+                break;
+            case LAST_NAME_TOO_LONG:
+                binding.lastNameLayout.setError(getResources().getQuantityString(
+                        R.plurals.error_name_too_long, Constants.MAX_NAME_LENGTH,
+                        Constants.MAX_NAME_LENGTH));
+                binding.inputLastName.requestFocus();
                 break;
             case EMAIL_REQUIRED:
                 binding.emailLayout.setError(getString(R.string.error_email_required));
@@ -434,7 +470,8 @@ public class SignUpActivity extends AppCompatActivity {
      * Removes all field errors before a new validation pass.
      */
     private void clearFieldErrors() {
-        binding.nameLayout.setError(null);
+        binding.firstNameLayout.setError(null);
+        binding.lastNameLayout.setError(null);
         binding.emailLayout.setError(null);
         binding.passwordLayout.setError(null);
         binding.confirmPasswordLayout.setError(null);
@@ -457,7 +494,8 @@ public class SignUpActivity extends AppCompatActivity {
         } else {
             binding.buttonSubmit.setText(R.string.action_create_account);
         }
-        binding.inputName.setEnabled(!loading);
+        binding.inputFirstName.setEnabled(!loading);
+        binding.inputLastName.setEnabled(!loading);
         binding.inputEmail.setEnabled(!loading && !completeProfileMode);
         binding.inputPassword.setEnabled(!loading);
         binding.inputConfirmPassword.setEnabled(!loading);

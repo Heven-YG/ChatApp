@@ -16,8 +16,14 @@ public final class ValidationUtils {
     public enum Result {
         /** All fields are valid. */
         VALID,
-        /** The name field is empty. */
-        NAME_REQUIRED,
+        /** The first-name field is empty. */
+        FIRST_NAME_REQUIRED,
+        /** The first name is longer than {@link Constants#MAX_NAME_LENGTH}. */
+        FIRST_NAME_TOO_LONG,
+        /** The last-name field is empty. */
+        LAST_NAME_REQUIRED,
+        /** The last name is longer than {@link Constants#MAX_NAME_LENGTH}. */
+        LAST_NAME_TOO_LONG,
         /** The email field is empty. */
         EMAIL_REQUIRED,
         /** The email field is not a valid address. */
@@ -84,19 +90,45 @@ public final class ValidationUtils {
     }
 
     /**
+     * Validates the first and last name independently. Each is trimmed first, so a value of
+     * only spaces counts as empty.
+     *
+     * @param firstName entered first name
+     * @param lastName  entered last name
+     * @return the first problem found, or {@link Result#VALID}
+     */
+    public static Result validateNames(@Nullable String firstName, @Nullable String lastName) {
+        if (isBlank(firstName)) {
+            return Result.FIRST_NAME_REQUIRED;
+        }
+        if (firstName.trim().length() > Constants.MAX_NAME_LENGTH) {
+            return Result.FIRST_NAME_TOO_LONG;
+        }
+        if (isBlank(lastName)) {
+            return Result.LAST_NAME_REQUIRED;
+        }
+        if (lastName.trim().length() > Constants.MAX_NAME_LENGTH) {
+            return Result.LAST_NAME_TOO_LONG;
+        }
+        return Result.VALID;
+    }
+
+    /**
      * Validates the full sign-up form, including Firebase's minimum password length.
      *
-     * @param name            entered display name
+     * @param firstName       entered first name
+     * @param lastName        entered last name
      * @param email           entered email
      * @param password        entered password
      * @param confirmPassword entered password confirmation
      * @return the first problem found, or {@link Result#VALID}
      */
-    public static Result validateSignUp(@Nullable String name, @Nullable String email,
-                                        @Nullable String password,
+    public static Result validateSignUp(@Nullable String firstName, @Nullable String lastName,
+                                        @Nullable String email, @Nullable String password,
                                         @Nullable String confirmPassword) {
-        if (isBlank(name)) {
-            return Result.NAME_REQUIRED;
+        Result names = validateNames(firstName, lastName);
+        if (names != Result.VALID) {
+            return names;
         }
         if (isBlank(email)) {
             return Result.EMAIL_REQUIRED;
@@ -120,12 +152,15 @@ public final class ValidationUtils {
     }
 
     /**
-     * Validates the profile-completion form, which only needs a name.
+     * Validates the profile-completion form, which only needs a first and last name because
+     * the Firebase Authentication account already exists.
      *
-     * @param name entered display name
-     * @return {@link Result#NAME_REQUIRED} or {@link Result#VALID}
+     * @param firstName entered first name
+     * @param lastName  entered last name
+     * @return the first problem found, or {@link Result#VALID}
      */
-    public static Result validateProfileCompletion(@Nullable String name) {
-        return isBlank(name) ? Result.NAME_REQUIRED : Result.VALID;
+    public static Result validateProfileCompletion(@Nullable String firstName,
+                                                   @Nullable String lastName) {
+        return validateNames(firstName, lastName);
     }
 }
